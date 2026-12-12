@@ -5,7 +5,7 @@
   const terminal = new Set(["completed", "failed", "cancelled"]);
   // Any two differ by OKLab ΔE ≥ 15, and by ≥ 8 with simulated red-green colour blindness; each reaches 3:1
   // on every surface and stays ≥ 15 from the status colours. Bars draw them at full opacity. Re-check any edit.
-  const PALETTE = ["#2795d8", "#93551e", "#018676", "#b36ca8", "#4460a2", "#85a149"];
+  const PALETTE = ["#2457f5", "#0f8f8e", "#b45309", "#7c3aed", "#0e7490", "#64748b"];
   const QUIET_WINDOW = 30 * 60 * 1000;
   // A turn left unanswered in a still-open session stays yours this long.
   const OPEN_TURN_WINDOW = 12 * 3600 * 1000;
@@ -17,6 +17,8 @@
   const ATTENTION_KEY = "spiritboard.attention";
   const PIN_KEY = "spiritboard.pinned";
   const WIDTH_KEY = "spiritboard.columns";
+  const THEME_KEY = "spiritboard.theme";
+  const THEME_MODES = ["auto", "light", "dark"];
   const KIND_NAMES = { codex: "Codex", claude: "Claude", opencode: "opencode", pi: "Pi", hermes: "Hermes", dsh: "DeepSeek Harness", grokbot: "Grok Bot" };
   const state = { snapshot: null, selected: null, view: "active", sort: null, descending: false, order: [], frozen: new Map(), split: 0, colors: new Map(), events: [], nextCursor: 0, more: false, eventBusy: false, request: 0, fetching: false, live: false, lastSnapshotAt: 0, fingerprint: null, historyOpen: false, tableKey: "", target: null, targetNote: "", targetFallback: false, latest: null, past: null, pastRequest: 0, zoom: 600, chart: null, chartAt: 0, rested: loadRested(), editing: null, draft: "", folds: new Map(), openTargets: new Map(), openFlashes: new Map() };
   state.attention = loadAttention();
@@ -1210,6 +1212,39 @@
       "?": () => foldKeys($("keys-toggle").getAttribute("aria-expanded") !== "true") };
     if (actions[event.key]) { event.preventDefault(); actions[event.key](); }
   });
+  const prefersDark = typeof window !== "undefined" && window.matchMedia
+    ? window.matchMedia("(prefers-color-scheme: dark)")
+    : { matches: false, addEventListener: null };
+  function themeMode() {
+    try { const saved = localStorage.getItem(THEME_KEY); return THEME_MODES.includes(saved) ? saved : "auto"; }
+    catch (_) { return "auto"; }
+  }
+  function applyTheme(mode) {
+    const dark = mode === "dark" || (mode === "auto" && prefersDark.matches);
+    if (document.documentElement) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      document.documentElement.style.colorScheme = dark ? "dark" : "light";
+    }
+    const meta = document.querySelector ? document.querySelector('meta[name="theme-color"]') : null;
+    if (meta) meta.setAttribute("content", dark ? "#0e1218" : "#f5f7fb");
+    const label = $("theme-label"), toggle = $("theme-toggle");
+    const name = mode === "auto" ? "Auto" : mode === "dark" ? "Dark" : "Light";
+    if (label) label.textContent = name;
+    if (toggle) {
+      toggle.setAttribute("aria-label", "Appearance: " + mode);
+      toggle.title = mode === "auto" ? "Appearance: auto (follows system)" : "Appearance: " + mode;
+    }
+  }
+  const themeToggle = $("theme-toggle");
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const next = THEME_MODES[(THEME_MODES.indexOf(themeMode()) + 1) % THEME_MODES.length];
+      try { localStorage.setItem(THEME_KEY, next); } catch (_) { /* the choice still applies this session */ }
+      applyTheme(next);
+    });
+  }
+  if (prefersDark.addEventListener) prefersDark.addEventListener("change", () => { if (themeMode() === "auto") applyTheme("auto"); });
+  applyTheme(themeMode());
   renderViews();
   refresh();
   const stream = new EventSource("/api/events?after=0");
