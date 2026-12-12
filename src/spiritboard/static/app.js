@@ -5,7 +5,7 @@
   const terminal = new Set(["completed", "failed", "cancelled"]);
   // Any two differ by OKLab ΔE ≥ 15, and by ≥ 8 with simulated red-green colour blindness; each reaches 3:1
   // on every surface and stays ≥ 15 from the status colours. Bars draw them at full opacity. Re-check any edit.
-  const PALETTE = ["#2795d8", "#93551e", "#018676", "#b36ca8", "#4460a2", "#85a149"];
+  const PALETTE = ["#2457f5", "#0f8f8e", "#b45309", "#7c3aed", "#0e7490", "#64748b"];
   const QUIET_WINDOW = 30 * 60 * 1000;
   // A turn left unanswered in a still-open session stays yours this long.
   const OPEN_TURN_WINDOW = 12 * 3600 * 1000;
