@@ -118,8 +118,8 @@ class Assets(HTMLParser):
         attrs = dict(attrs)
         if "id" in attrs:
             self.ids.add(attrs["id"])
-        if tag == "script":
-            self.references.append(attrs.get("src"))
+        if tag == "script" and attrs.get("src"):
+            self.references.append(attrs["src"])
         if tag == "link":
             self.references.append(attrs.get("href"))
 
@@ -190,6 +190,19 @@ class StaticTests(unittest.TestCase):
         rule = re.search(r"\.agent-name\.rename \{([^}]*)\}", css).group(1)
         shift = re.search(r"margin-left: -(\d+)px", rule).group(1)
         self.assertIn(f"max-width: calc(100% + {shift}px)", rule)
+
+    def test_appearance_is_chosen_by_the_user_and_survives_a_reload(self):
+        html = (STATIC / "index.html").read_text()
+        self.assertIn('id="theme-toggle"', html)
+        self.assertIn('localStorage.getItem("spiritboard.theme")', html)
+        self.assertNotIn('media="(prefers-color-scheme: dark)"', html)
+        css = (STATIC / "style.css").read_text()
+        self.assertIn(':root[data-theme="dark"]', css)
+        self.assertNotIn("@media (prefers-color-scheme: dark)", css)
+        script = (STATIC / "app.js").read_text()
+        self.assertIn('const THEME_KEY = "spiritboard.theme"', script)
+        self.assertIn('["auto", "light", "dark"]', script)
+        self.assertIn("prefersDark.matches", script)
 
     def test_row_open_mark_waits_for_a_pointer_or_focus_and_skips_narrow_rows(self):
         css = (STATIC / "style.css").read_text()

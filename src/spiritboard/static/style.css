@@ -108,6 +108,7 @@ a { color: var(--primary); text-underline-offset: 2px; }
 }
 .top button:hover, .top-actions button:hover { border-color: var(--primary); color: var(--primary); }
 #summary-settings-open { padding: 0 12px; }
+#theme-toggle { padding: 0 10px; min-width: 54px; font-variant-numeric: tabular-nums; }
 #more { display: none; width: 32px; padding: 0; font-size: 15px; line-height: 1; }
 .top-actions { display: flex; gap: 8px; }
 .ai-status { font-variant-numeric: tabular-nums; }
@@ -377,9 +378,10 @@ button:disabled { opacity: .5; cursor: default; }
   .top { flex-wrap: wrap; height: auto; padding: 8px 12px; row-gap: 6px; }
   .brand { order: 1; }
   #connection { order: 2; margin-left: auto; }
-  #summary-settings-open { order: 3; white-space: nowrap; }
-  #more { order: 4; margin-left: 0; }
-  .counts { order: 5; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #theme-toggle { order: 3; }
+  #summary-settings-open { order: 4; white-space: nowrap; }
+  #more { order: 5; margin-left: 0; }
+  .counts { order: 6; flex: 1 1 100%; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .counts::-webkit-scrollbar { display: none; }
 }
 @media (max-width: 560px) {
@@ -414,50 +416,34 @@ button:disabled { opacity: .5; cursor: default; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* ---------- dark variant: same layout, inverted surfaces ---------- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1218;
-    --surface: #151a22;
-    --inset: #1b212b;
-    --ink: #e9eef6;
-    --ink-2: #c2ccda;
-    --muted: #9aa6b8;
-    --dim: #8b97a9;
-    --line: #263040;
-    --line-2: #344052;
-    --line-soft: #1f2734;
-    --primary: #7aa2ff;
-    --primary-soft: #1b2740;
-    --accent: #3ec7c2;
-    --needs: #efa254;
-    --needs-soft: #2a2114;
-    --run: #7aa2ff;
-    --run-soft: #1b2740;
-    --rest: #4bc79c;
-    --rest-soft: #12261f;
-    --fail: #ff8f7f;
-    --fail-soft: #2b1a18;
-    --ghost: #6b7688;
-    --quiet: #8b98aa;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .35);
-    --hover-bg: #1a2130;
-    --detail-bg: #121821;
-    --banner-bg: #17233f;
-    --banner-ink: #c9d8ff;
-    --banner-line: #26365c;
-    --pill-run: #2a3c64;
-    --pill-needs: #4a3a22;
-    --pill-rest: #1f4237;
-  }
-  html { color-scheme: dark; }
-  .run-row.selected { background: #1b2740; }
-  .count { background: var(--surface); }
-  .views { background: var(--inset); }
-  .views button[aria-pressed="true"] { box-shadow: none; }
-  .zoom button { background: var(--surface); }
-  .find input, .toolbar select, .name-edit, .ops button, .detail-actions a, .keys kbd, .find kbd { background: var(--surface); }
-  .top { background: var(--surface); }
-  .flux .col:hover { background: #212a3a; }
-  .harness:hover { background: var(--inset); }
-  .summary-settings::backdrop { background: #05070ab8; }
+/* Theme is chosen in the top bar (auto / light / dark) and written to data-theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1218; --surface: #151a22; --inset: #1b212b;
+--ink: #e9eef6; --ink-2: #c2ccda; --muted: #9aa6b8; --dim: #8b97a9;
+--line: #263040; --line-2: #344052; --line-soft: #1f2734;
+--primary: #7aa2ff; --primary-soft: #1b2740; --accent: #3ec7c2;
+--needs: #efa254; --needs-soft: #2a2114;
+--run: #7aa2ff; --run-soft: #1b2740;
+--rest: #4bc79c; --rest-soft: #12261f;
+--fail: #ff8f7f; --fail-soft: #2b1a18;
+--ghost: #6b7688; --quiet: #8b98aa;
+--shadow: 0 1px 2px rgba(0, 0, 0, .35); --hover-bg: #1a2130; --detail-bg: #121821;
+--banner-bg: #17233f; --banner-ink: #c9d8ff; --banner-line: #26365c;
+--pill-run: #2a3c64; --pill-needs: #4a3a22; --pill-rest: #1f4237;
 }
+:root[data-theme="dark"] .run-row.selected { background: #1b2740; }
+:root[data-theme="dark"] .views { background: var(--inset); }
+:root[data-theme="dark"] .views button[aria-pressed="true"] { box-shadow: none; }
+:root[data-theme="dark"] .zoom button { background: var(--surface); }
+:root[data-theme="dark"] .find input,
+:root[data-theme="dark"] .toolbar select,
+:root[data-theme="dark"] .name-edit,
+:root[data-theme="dark"] .ops button,
+:root[data-theme="dark"] .detail-actions a,
+:root[data-theme="dark"] .keys kbd,
+:root[data-theme="dark"] .find kbd { background: var(--surface); }
+:root[data-theme="dark"] .top { background: var(--surface); }
+:root[data-theme="dark"] .flux .col:hover { background: #212a3a; }
+:root[data-theme="dark"] .harness:hover { background: var(--inset); }
+:root[data-theme="dark"] .summary-settings::backdrop { background: #05070ab8; }
